@@ -14,3 +14,20 @@ self.addEventListener('fetch', e => {
     return r;
   }).catch(() => caches.match(e.request, { ignoreSearch: true })));
 });
+// 교회 맥이 보낸 알림을 화면에 띄운다
+self.addEventListener('push', e => {
+  let m = {};
+  try { m = e.data.json(); } catch (err) { /* 내용을 못 읽어도 알림은 띄운다 */ }
+  e.waitUntil(self.registration.showNotification(m.title || '영상 업로드 확인', {
+    body: m.body || '눌러서 결과를 확인해 주세요.', icon: 'icon-192.png', lang: 'ko' }));
+});
+// 알림을 누르면 앱을 연다
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window' }).then(async list => {
+    const open = list.find(c => c.url.startsWith(self.registration.scope));
+    if (!open) return self.clients.openWindow(self.registration.scope);
+    await open.focus();
+    open.postMessage('check');
+  }));
+});
