@@ -45,6 +45,8 @@ section{background:var(--card);border-radius:12px;margin-bottom:14px;overflow:hi
 h2{font-size:16px;font-weight:700;margin:0}
 .row+.row{border-top:1px solid var(--line)}
 .row{padding-top:12px;padding-bottom:12px}
+.tx{display:flex;gap:14px;align-items:flex-start}.tx>div{min-width:0}
+.th{flex:none;width:112px;height:63px;border-radius:6px;overflow:hidden;background:var(--soft)}.th img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
 .nm{font-size:13px;color:var(--sub)}
 .tt{font-size:16px;font-weight:500}
 .tt small{font-size:14px;font-weight:400;color:var(--sub);margin-left:6px}
@@ -72,6 +74,7 @@ main{padding:0 16px 56px}.bar{padding:12px 16px}.brand{gap:14px}.brand img{width
 .hd span{display:none}.hd{display:block;padding:10px 16px}
 .row{grid-template-columns:repeat(3,auto) 1fr 32px;column-gap:10px;padding:12px 8px 8px 16px}
 .row>div{grid-column:1/-1;padding-right:8px}.ch{margin-top:6px;min-height:40px;align-self:start;align-items:flex-start;line-height:1.35;gap:4px;white-space:nowrap}.ch svg{width:14px;height:14px;margin-top:3px}.ch b,.ch i{display:block}.ch i{font-size:12px;color:var(--sub)}.ch.missing i{color:inherit}a.ch b{color:var(--head-ink);font-weight:500}.ch.none{display:none}
+.tx{gap:12px}.th{width:96px;height:54px;margin-top:2px}
 .more{grid-column:5;justify-self:end}dl{margin-left:0;grid-template-columns:1fr;gap:2px}dd{margin-bottom:8px}}
 @media(max-width:365px){main{padding:0 8px 48px}.row{column-gap:6px;padding-left:12px;padding-right:4px}.ch{gap:3px}}
 .band{padding-top:env(safe-area-inset-top)}main{padding-bottom:calc(56px + env(safe-area-inset-bottom))}
@@ -112,10 +115,15 @@ function mark(s,key,label){
   if(s.state==='found')return `<a class="ch num" href="${esc(s.url)}" target="_blank" rel="noopener" title="${esc(s.title)}" aria-label="${label}에서 열기: ${esc(s.title)}">${I.found}<span><b>${label}</b><i>${esc(short(s,key))}</i></span></a>`;
   return `<span class="ch ${s.state}">${I[s.state]}<span><b>${label}</b><i>${WORD[s.state]}</i></span></span>`;
 }
+// 유튜브 영상은 유튜브 썸네일, 카카오톡에만 있는 글은 그 글의 이미지. 없거나 못 불러오면 자리도 남기지 않는다
+function thumb(r){
+  const id=(r.yt.url||'').match(/[?&]v=([\w-]{11})/),src=id?`https://i.ytimg.com/vi/${id[1]}/mqdefault.jpg`:r.thumb;
+  return src?`<a class="th" href="${esc(r.yt.url||r.kakao.url)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="${esc(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></a>`:'';
+}
 function row(r,n,dated){
   const [t,who]=heading(r),bad=BAD.includes(r.status);
   const info=CH.filter(([k])=>r[k].state==='found').map(([k,l])=>`<dt>${l}</dt><dd><a href="${esc(r[k].url)}" target="_blank" rel="noopener" style="color:inherit">${esc(r[k].title)}</a><small>${esc([r[k].who,r[k].extra].filter(Boolean).join(' · '))}</small></dd>`).join('');
-  return `<div class="row"><div><div class="nm">${dated?md(r.date)+' '+r.day+'요일 · ':''}${esc(r.name)}${r.note?' · '+esc(r.note):''}</div>${t?`<div class="tt">${esc(t)}${who?`<small>${esc(who)}</small>`:''}</div>`:''}${r.issues.map(i=>`<div class="why ${r.status}">${esc(i)}</div>`).join('')}</div>`
+  return `<div class="row"><div class="tx">${thumb(r)}<div><div class="nm">${dated?md(r.date)+' '+r.day+'요일 · ':''}${esc(r.name)}${r.note?' · '+esc(r.note):''}</div>${t?`<div class="tt">${esc(t)}${who?`<small>${esc(who)}</small>`:''}</div>`:''}${r.issues.map(i=>`<div class="why ${r.status}">${esc(i)}</div>`).join('')}</div></div>`
     +CH.map(([k,l])=>mark(r[k],k,l)).join('')
     +(info?`<button class="more" aria-expanded="${bad}" aria-controls="d${n}" aria-label="${esc(r.name)} 자세히"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button><dl id="d${n}"${bad?'':' hidden'}>${info}</dl>`:'')+'</div>';
 }
