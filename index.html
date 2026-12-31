@@ -89,7 +89,7 @@ main{padding:0 16px 56px}.bar{padding:12px 16px}.brand{gap:14px}.brand img{width
 <div id="list"></div>
 </main><script>
 const $=i=>document.getElementById(i);
-const CH=[['yt','유튜브'],['web','홈페이지'],['kakao','카카오톡']],BAD=['missing','warn','unknown'],RANK=['ok','wait','unknown','warn','missing'];
+const CH=[['yt','유튜브'],['web','홈페이지'],['kakao','카톡채널']],BAD=['missing','warn','unknown'],RANK=['ok','wait','unknown','warn','missing'];
 const I={found:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5"/></svg>',missing:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>',wait:'<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 5.2V8l1.8 1.2"/></svg>'};
 I.unknown=I.wait;
 const WORD={missing:'없음',wait:'대기',unknown:'확인 불가'};
@@ -115,7 +115,7 @@ function mark(s,key,label){
   if(s.state==='found')return `<a class="ch num" href="${esc(s.url)}" target="_blank" rel="noopener" title="${esc(s.title)}" aria-label="${label}에서 열기: ${esc(s.title)}">${I.found}<span><b>${label}</b><i>${esc(short(s,key))}</i></span></a>`;
   return `<span class="ch ${s.state}">${I[s.state]}<span><b>${label}</b><i>${WORD[s.state]}</i></span></span>`;
 }
-// 유튜브 영상은 유튜브 썸네일, 카카오톡에만 있는 글은 그 글의 이미지. 없거나 못 불러오면 자리도 남기지 않는다
+// 유튜브 영상은 유튜브 썸네일, 카톡채널에만 있는 글은 그 글의 이미지. 없거나 못 불러오면 자리도 남기지 않는다
 function thumb(r){
   const id=(r.yt.url||'').match(/[?&]v=([\w-]{11})/),src=id?`https://i.ytimg.com/vi/${id[1]}/mqdefault.jpg`:r.thumb;
   return src?`<a class="th" href="${esc(r.yt.url||r.kakao.url)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="${esc(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></a>`:'';
@@ -161,7 +161,7 @@ async function load(){
   $('go').disabled=$('days').disabled=true;
   // 지난 결과가 있으면 먼저 보여 주고 뒤에서 새로 확인한다
   if(old){data=old;draw();$('when').textContent=stamp(old)+' 결과입니다. 새로 확인하고 있습니다…'}
-  else{data=null;$('list').innerHTML=$('cal').innerHTML=$('seg').innerHTML='';$('sum').textContent='확인하고 있습니다';$('when').textContent='유튜브, 홈페이지, 카카오톡을 확인하고 있습니다… 30초쯤 걸립니다';$('err').textContent=''}
+  else{data=null;$('list').innerHTML=$('cal').innerHTML=$('seg').innerHTML='';$('sum').textContent='확인하고 있습니다';$('when').textContent='유튜브, 홈페이지, 카톡채널을 확인하고 있습니다… 30초쯤 걸립니다';$('err').textContent=''}
   try{
     const r=await fetch(API+days,{cache:'no-store'}),j=await r.json();
     if(!r.ok||!j.rows)throw Error(j.error||'응답 오류');
